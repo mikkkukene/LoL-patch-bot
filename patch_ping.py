@@ -72,7 +72,7 @@ def champion_changes(page):
         ability, lines = "", []
         for element in block.select("h4, li"):
             if element.name == "h4":
-                ability = clean(element).split(" - ")[0]  # "Q - Orb of Deception" -> "Q"
+                ability = clean(element).split(" - ")[0]
             elif not element.find_parent("li"):
                 lines.append(f"• {ability} {clean(element)}")
         changes[name] = lines
@@ -80,7 +80,7 @@ def champion_changes(page):
 
 
 def send(text, embed=None):
-    message = {"content": f"@everyone {text}", "allowed_mentions": {"parse": ["everyone"]}}
+    message = {"content": f"@MiQukene {text}", "allowed_mentions": {"parse": ["everyone"]}}
     if embed:
         message["embeds"] = [embed]
     try:
@@ -98,16 +98,16 @@ def announce(patch, prefix=""):
         print("Artikli lugemine ebaõnnestus:", error)
         changes, image = {}, None
 
-    text = f"{prefix}**{patch['title']}** on väljas!"
+    text = f"{prefix}**{patch['title']}** is OUT!"
     embed = {"title": patch["title"], "url": patch["url"], "color": 0xC89B3C}
 
     if image:
         embed["image"] = {"url": image}
     if changes:
-        text += f" Muudatusi said: {', '.join(changes)}"
+        text += f" Changes to: {', '.join(changes)}"
         sections = [f"**{name}**\n" + "\n".join(lines) for name, lines in changes.items()]
-        # Discordi piir on 4096 märki, pikema sõnumi lükkaks ta tagasi.
-        embed["description"] = ("**Sinu championid**\n\n" + "\n\n".join(sections))[:4000]
+        # Discordi piir on 4096 märki.
+        embed["description"] = ("**Your champs**\n\n" + "\n\n".join(sections))[:4000]
 
     send(text, embed)
 
@@ -145,7 +145,7 @@ def check():
         announce(patch)
     if is_new or known is None or state.get("broken"):
         save_state(**patch)
-    print("Uus patch!" if is_new else "Midagi uut pole.", patch["title"])
+    print("NEW patch!" if is_new else "Theres nothing new.", patch["title"])
     return is_new
 
 

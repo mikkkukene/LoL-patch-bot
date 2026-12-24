@@ -1,0 +1,43 @@
+name: LoL patch ping
+
+on:
+  schedule:
+    - cron: "2-59/5 * * * *"   # iga 5 minuti tagant
+  workflow_dispatch:           # "Run workflow" nupp saadab testsõnumi
+
+permissions:
+  contents: write              # state.json salvestamiseks
+
+concurrency:
+  group: patch-ping            # korraga jookseb ainult üks, muidu tuleks topeltpinge
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Haru nimi, mitte vaikimisi commit: järjekorras oodanud jooks
+          # näeks muidu vana state.json faili ja pingiks sama patchi uuesti.
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - run: pip install -q requests beautifulsoup4 tzdata
+
+      - run: python patch_ping.py ${{ github.event_name == 'workflow_dispatch' && '--test' || '' }}
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+
+      - name: Salvesta viimane patch
+        run: |
+          git add state.json
+          git diff --cached --quiet && exit 0
+          git config user.name "patch-ping"
+          git config user.email "patch-ping@users.noreply.github.com"
+          git commit -qm "Viimane patch"
+          git pull -q --rebase
+          git push -q
